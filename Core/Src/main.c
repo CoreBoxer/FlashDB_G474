@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "flashdb_app.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -89,7 +89,9 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
-
+  if (FlashDB_AppInit() != FDB_NO_ERR) {
+      Error_Handler();
+  }
   /* USER CODE END 2 */
 
   /* Initialize led */
@@ -111,13 +113,24 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  uint32_t cnt = 0;
+
+//  (void)FlashDB_SaveU32("cnt", 230400U);
+
+  if (FlashDB_LoadU32("cnt", &cnt)) {
+      /* cnt 已读取 */
+	  printf("First read cnt:%ld.\r\n", cnt);
+  }
   while (1)
   {
 
     /* USER CODE END WHILE */
 	  printf("looping\r\n");
 	  BSP_LED_Toggle(LED_GREEN);
-	  HAL_Delay(500);
+	  cnt+=100;
+	  (void)FlashDB_SaveU32("cnt", cnt);
+	  printf("wrote cnt:%ld.\r\n", cnt);
+	  HAL_Delay(5000);
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
